@@ -2,6 +2,9 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import type { Pool } from 'pg';
+import { createAuditLogsRouter } from './admin/auditLogs.js';
+import { createBranchesRouter } from './admin/branches.js';
+import { createUsersRouter } from './admin/users.js';
 import { createAuthMiddleware, createOriginGuard } from './auth/middleware.js';
 import { createAuthRouter } from './auth/routes.js';
 import { AuthService } from './auth/service.js';
@@ -21,6 +24,12 @@ export function createApp(opts: AppOptions) {
   if (settings.trustProxy !== false) app.set('trust proxy', settings.trustProxy);
   app.use(helmet());
   app.use(express.json({ limit: '100kb' }));
+
+  // Datos clínicos y administrativos: nunca deben quedar en cachés del navegador o de intermediarios.
+  app.use('/api', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
 
   app.get('/api/health', async (_req, res) => {
     try {
@@ -46,6 +55,9 @@ export function createApp(opts: AppOptions) {
     '/api/auth',
     createAuthRouter({ settings, service, auth, loginLimiter, originGuard: createOriginGuard(settings) }),
   );
+  app.use('/api/branches', createBranchesRouter(pool, auth));
+  app.use('/api/users', createUsersRouter(pool, auth));
+  app.use('/api/audit-logs', createAuditLogsRouter(pool, auth));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Recurso no encontrado.' });

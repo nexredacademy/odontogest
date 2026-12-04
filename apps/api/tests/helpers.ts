@@ -31,3 +31,10 @@ export async function createUser(
   if (role === 'ODONTOLOGO') await owner.query('INSERT INTO professionals (user_id) VALUES ($1)', [id]);
   return { id, username, email, password };
 }
+
+export function refreshCookieOf(res: { headers: Record<string, unknown> }): string {
+  const all = ([] as string[]).concat((res.headers['set-cookie'] as string | string[] | undefined) ?? []);
+  const raw = all.find((c) => c.startsWith('odg_rt='));
+  if (!raw) throw new Error('No se recibió la cookie de renovación');
+  return raw.split(';')[0]!;
+}
