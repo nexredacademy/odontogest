@@ -1,0 +1,6 @@
+{
+  "name": "ODONTOGEST",
+  "description": "Plataforma web multisucursal para la gestión integral de historias clínicas odontológicas, odontograma FDI, tratamientos y control administrativo financiero en Bolivia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
