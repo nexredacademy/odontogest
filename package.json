@@ -1,0 +1,8 @@
+{
+  "name": "odontogest",
+  "private": true,
+  "version": "0.0.0",
+  "description": "ODONTOGEST v2 - historias clínicas odontológicas multisucursal (Bolivia)",
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": ">=22" }
+}
